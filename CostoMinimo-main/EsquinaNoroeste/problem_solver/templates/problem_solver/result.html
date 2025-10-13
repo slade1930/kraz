@@ -1,0 +1,403 @@
+{% extends "problem_solver/base.html" %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <!-- 🔹 Encabezado Principal con Animación Mejorada -->
+    <div 
+        class="text-center mb-12"
+        x-data="{ show: false }"
+        x-init="setTimeout(() => show = true, 100)"
+    >
+        <div x-show="show" x-transition:enter="transition-all duration-1000 ease-out"
+             x-transition:enter-start="opacity-0 transform scale-90 -translate-y-10"
+             x-transition:enter-end="opacity-100 transform scale-100 translate-y-0">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600 mb-4 tracking-tight">
+                Solución del Problema de Transporte
+            </h1>
+            <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                Visualización completa de las asignaciones, costos y resultados obtenidos.
+            </p>
+        </div>
+    </div>
+
+    <!-- 🔹 Resumen del Método con Animación -->
+    <div 
+        class="max-w-3xl mx-auto mb-12"
+        x-data="{ show: false }"
+        x-init="setTimeout(() => show = true, 300)"
+    >
+        <div x-show="show" x-transition:enter="transition-all duration-800 ease-out delay-200"
+             x-transition:enter-start="opacity-0 transform translate-y-8"
+             x-transition:enter-end="opacity-100 transform translate-y-0">
+            <div class="rounded-2xl shadow-lg p-6 text-center border-2 backdrop-blur-sm
+                {% if 'Costo Mínimo' in resultado %}
+                    bg-gradient-to-br from-green-50 to-emerald-50 border-green-300
+                {% else %}
+                    bg-gradient-to-br from-indigo-50 to-blue-50 border-indigo-300
+                {% endif %}
+            ">
+                <span class="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium shadow-sm
+                    {% if 'Costo Mínimo' in resultado %}
+                        bg-gradient-to-r from-green-500 to-emerald-500 text-white
+                    {% else %}
+                        bg-gradient-to-r from-indigo-500 to-blue-500 text-white
+                    {% endif %}
+                ">
+                    <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                    </svg>
+                    {{ resultado }}
+                </span>
+                <p class="mt-4 text-gray-700 text-base leading-relaxed">
+                    {% if 'Costo Mínimo' in resultado %}
+                    Método que prioriza las rutas con <span class="font-semibold text-green-700">menores costos</span> para optimizar la distribución.
+                    {% else %}
+                    Método clásico que inicia desde la <span class="font-semibold text-indigo-700">esquina superior izquierda</span>.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔹 Mensaje de Balanceo con Animación -->
+    {% if balance_msg %}
+    <div 
+        class="max-w-3xl mx-auto mb-10"
+        x-data="{ show: false }"
+        x-init="setTimeout(() => show = true, 500)"
+    >
+        <div x-show="show" x-transition:enter="transition-all duration-700 ease-out delay-300"
+             x-transition:enter-start="opacity-0 transform scale-95"
+             x-transition:enter-end="opacity-100 transform scale-100">
+            <div class="p-4 rounded-xl bg-gradient-to-r from-yellow-50 to-amber-50 border-2 border-yellow-300 text-yellow-800 text-center shadow-lg">
+                <div class="flex items-center justify-center space-x-2">
+                    <svg class="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                    </svg>
+                    <span class="font-medium">{{ balance_msg }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 🔹 Sección de Iteraciones (Nueva) -->
+    {% if iteraciones %}
+    <div 
+        class="mb-12"
+        x-data="{ show: false }"
+        x-init="setTimeout(() => show = true, 600)"
+    >
+        <div x-show="show" x-transition:enter="transition-all duration-800 ease-out delay-400"
+             x-transition:enter-start="opacity-0 transform translate-x-10"
+             x-transition:enter-end="opacity-100 transform translate-x-0">
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden border-2 border-blue-200">
+                <div class="bg-gradient-to-r from-blue-600 to-cyan-600 py-5 px-6">
+                    <h2 class="text-2xl font-bold text-white text-center flex items-center justify-center">
+                        <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                        Proceso de Iteraciones
+                    </h2>
+                </div>
+                <div class="p-6 overflow-x-auto">
+                    <div class="relative">
+                        <table class="min-w-full text-sm border-collapse">
+                            <thead>
+                                <tr class="bg-gradient-to-r from-gray-100 to-gray-200 text-gray-700">
+                                    <th class="px-6 py-4 border-b-2 border-gray-300 text-left font-bold">Iteración</th>
+                                    <th class="px-6 py-4 border-b-2 border-gray-300 text-left font-bold">Celda Seleccionada</th>
+                                    <th class="px-6 py-4 border-b-2 border-gray-300 text-left font-bold">Costo Mínimo</th>
+                                    <th class="px-6 py-4 border-b-2 border-gray-300 text-left font-bold">Cantidad Asignada</th>
+                                    <th class="px-6 py-4 border-b-2 border-gray-300 text-left font-bold">Oferta Restante</th>
+                                    <th class="px-6 py-4 border-b-2 border-gray-300 text-left font-bold">Demanda Restante</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for iter in iteraciones %}
+                                <tr class="hover:bg-blue-50 transition-all duration-300 border-b border-gray-200 
+                                    {% if forloop.last %}bg-gradient-to-r from-green-50 to-emerald-50{% endif %}">
+                                    <td class="px-6 py-4 font-semibold text-blue-600">{{ iter.iteracion }}</td>
+                                    <td class="px-6 py-4 font-mono bg-gray-100 rounded-lg">{{ iter.celda }}</td>
+                                    <td class="px-6 py-4 font-bold text-green-600">{{ iter.costo_minimo }}</td>
+                                    <td class="px-6 py-4 font-semibold">{{ iter.cantidad_asignada }}</td>
+                                    <td class="px-6 py-4 text-purple-600">{{ iter.oferta_restante }}</td>
+                                    <td class="px-6 py-4 text-orange-600">{{ iter.demanda_restante }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 🔹 Contenido Principal con Grid Animado -->
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-8 mb-12">
+        <!-- Tabla de asignaciones -->
+        <div 
+            x-data="{ show: false }"
+            x-init="setTimeout(() => show = true, 700)"
+        >
+            <div x-show="show" x-transition:enter="transition-all duration-800 ease-out delay-500"
+                 x-transition:enter-start="opacity-0 transform -translate-x-8"
+                 x-transition:enter-end="opacity-100 transform translate-x-0">
+                <div class="bg-white rounded-2xl shadow-xl overflow-hidden border-2 
+                    {% if 'Costo Mínimo' in resultado %}border-green-200{% else %}border-indigo-200{% endif %} hover:shadow-2xl transition-all duration-500">
+                    <div class="bg-gradient-to-r 
+                        {% if 'Costo Mínimo' in resultado %}from-green-600 to-emerald-600{% else %}from-indigo-600 to-blue-600{% endif %} 
+                        py-5 px-6">
+                        <h2 class="text-2xl font-bold text-white text-center flex items-center justify-center">
+                            <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                            </svg>
+                            Asignación Óptima
+                        </h2>
+                    </div>
+                    <div class="p-6 overflow-x-auto">
+                        <div class="rounded-lg overflow-hidden border-2 border-gray-200">
+                            <table class="min-w-full text-sm">
+                                <thead>
+                                    <tr class="bg-gradient-to-r from-gray-100 to-gray-200">
+                                        <th class="px-6 py-4 border-b-2 border-gray-300 text-left font-bold text-gray-700">Origen</th>
+                                        {% for j in destinos %}
+                                        <th class="px-6 py-4 border-b-2 border-gray-300 text-center font-bold text-gray-700">D{{ forloop.counter }}</th>
+                                        {% endfor %}
+                                        <th class="px-6 py-4 border-b-2 border-gray-300 text-center font-bold text-gray-700">Oferta</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for fila in tabla_datos %}
+                                    <tr class="hover:bg-gray-50 transition-colors duration-300 
+                                        {% if forloop.last %}bg-gray-50{% endif %}">
+                                        <td class="px-6 py-4 border-b border-gray-200 font-semibold text-gray-800">{{ fila.nombre }}</td>
+                                        {% for valor in fila.valores %}
+                                        <td class="px-6 py-4 border-b border-gray-200 text-center 
+                                            {% if valor > 0 %}
+                                                bg-gradient-to-br from-blue-100 to-cyan-100 font-bold text-blue-700
+                                            {% else %}
+                                                text-gray-400
+                                            {% endif %}">
+                                            {{ valor }}
+                                        </td>
+                                        {% endfor %}
+                                        <td class="px-6 py-4 border-b border-gray-200 text-center font-bold bg-gray-100 text-gray-800">
+                                            {{ fila.oferta }}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                    <tr class="bg-gradient-to-r from-gray-200 to-gray-300 font-bold">
+                                        <td class="px-6 py-4 text-gray-800">Demanda</td>
+                                        {% for d in demanda %}
+                                        <td class="px-6 py-4 text-center text-gray-800">{{ d }}</td>
+                                        {% endfor %}
+                                        <td class="px-6 py-4 text-center text-gray-800">{{ total_demanda }}/{{ total_oferta }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gráfica y resumen -->
+        <div 
+            x-data="{ show: false }"
+            x-init="setTimeout(() => show = true, 900)"
+        >
+            <div x-show="show" x-transition:enter="transition-all duration-800 ease-out delay-600"
+                 x-transition:enter-start="opacity-0 transform translate-x-8"
+                 x-transition:enter-end="opacity-100 transform translate-x-0">
+                <div class="bg-white rounded-2xl shadow-xl overflow-hidden border-2 
+                    {% if 'Costo Mínimo' in resultado %}border-green-200{% else %}border-indigo-200{% endif %} hover:shadow-2xl transition-all duration-500">
+                    <div class="bg-gradient-to-r 
+                        {% if 'Costo Mínimo' in resultado %}from-green-600 to-emerald-600{% else %}from-indigo-600 to-blue-600{% endif %} 
+                        py-5 px-6">
+                        <h2 class="text-2xl font-bold text-white text-center flex items-center justify-center">
+                            <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                            </svg>
+                            Diagrama de Red
+                        </h2>
+                    </div>
+                    <div class="p-6 flex flex-col items-center space-y-6">
+                        <div class="relative group">
+                            <img src="data:image/png;base64,{{ grafica }}" alt="Gráfico de red" 
+                                 class="max-w-full h-auto rounded-xl shadow-lg border-2 border-gray-200 group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        </div>
+                        
+                        <div class="w-full bg-gradient-to-br from-gray-50 to-white p-6 rounded-xl border-2 border-gray-200 shadow-inner">
+                            <h3 class="text-xl font-bold text-gray-800 mb-6 text-center flex items-center justify-center">
+                                <svg class="w-5 h-5 mr-2 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M2 10a8 8 0 018-8v8h8a8 8 0 11-16 0z"/>
+                                    <path d="M12 2.252A8.014 8.014 0 0117.748 8H12V2.252z"/>
+                                </svg>
+                                Resumen de la Solución
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="bg-white p-5 rounded-xl shadow-lg border-2 border-green-200 hover:shadow-xl transition-all duration-300 group">
+                                    <h4 class="text-sm font-medium text-gray-600 mb-2 flex items-center">
+                                        <svg class="w-4 h-4 mr-1 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/>
+                                        </svg>
+                                        Costo Total
+                                    </h4>
+                                    <p class="text-3xl font-bold 
+                                        {% if 'Costo Mínimo' in resultado %}text-green-600{% else %}text-indigo-600{% endif %}
+                                        group-hover:scale-110 transition-transform duration-300">
+                                        {{ costo_total }}
+                                    </p>
+                                </div>
+                                <div class="bg-white p-5 rounded-xl shadow-lg border-2 border-blue-200 hover:shadow-xl transition-all duration-300 group">
+                                    <h4 class="text-sm font-medium text-gray-600 mb-2 flex items-center">
+                                        <svg class="w-4 h-4 mr-1 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd"/>
+                                        </svg>
+                                        Total Asignado
+                                    </h4>
+                                    <p class="text-3xl font-bold text-blue-600 group-hover:scale-110 transition-transform duration-300">
+                                        {{ total_asignaciones }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔹 Desglose de Costos con Animación -->
+    <div 
+        x-data="{ show: false }"
+        x-init="setTimeout(() => show = true, 1100)"
+    >
+        <div x-show="show" x-transition:enter="transition-all duration-800 ease-out delay-700"
+             x-transition:enter-start="opacity-0 transform translate-y-8"
+             x-transition:enter-end="opacity-100 transform translate-y-0">
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden border-2 
+                {% if 'Costo Mínimo' in resultado %}border-green-200{% else %}border-indigo-200{% endif %} mb-12">
+                <div class="bg-gradient-to-r 
+                    {% if 'Costo Mínimo' in resultado %}from-green-600 to-emerald-600{% else %}from-indigo-600 to-blue-600{% endif %} 
+                    py-5 px-6">
+                    <h2 class="text-2xl font-bold text-white text-center flex items-center justify-center">
+                        <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        Desglose de Costos
+                    </h2>
+                </div>
+                <div class="p-6 overflow-x-auto">
+                    <div class="rounded-lg overflow-hidden border-2 border-gray-200">
+                        <table class="min-w-full text-sm">
+                            <thead>
+                                <tr class="bg-gradient-to-r from-gray-100 to-gray-200">
+                                    <th class="px-6 py-4 border-b-2 border-gray-300 text-left font-bold text-gray-700">Origen</th>
+                                    <th class="px-6 py-4 border-b-2 border-gray-300 text-left font-bold text-gray-700">Destino</th>
+                                    <th class="px-6 py-4 border-b-2 border-gray-300 text-left font-bold text-gray-700">Cantidad</th>
+                                    <th class="px-6 py-4 border-b-2 border-gray-300 text-left font-bold text-gray-700">Costo Unitario</th>
+                                    <th class="px-6 py-4 border-b-2 border-gray-300 text-left font-bold text-gray-700">Contribución</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in desglose_costos %}
+                                <tr class="hover:bg-gradient-to-r hover:from-blue-50 hover:to-cyan-50 transition-all duration-300 border-b border-gray-200 
+                                    {% if forloop.last %}bg-gradient-to-r from-green-50 to-emerald-50{% endif %}">
+                                    <td class="px-6 py-4 font-semibold text-gray-800">{{ item.origen }}</td>
+                                    <td class="px-6 py-4 font-semibold text-gray-700">{{ item.destino }}</td>
+                                    <td class="px-6 py-4 font-bold text-blue-600">{{ item.cantidad }}</td>
+                                    <td class="px-6 py-4 text-gray-600">{{ item.costo_unitario }}</td>
+                                    <td class="px-6 py-4 font-bold 
+                                        {% if 'Costo Mínimo' in resultado %}text-green-600{% else %}text-indigo-600{% endif %} 
+                                        text-lg">
+                                        {{ item.contribucion }}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr class="bg-gradient-to-r from-gray-200 to-gray-300 font-bold">
+                                    <td colspan="4" class="px-6 py-4 text-right text-gray-800 text-lg">Costo Total</td>
+                                    <td class="px-6 py-4 
+                                        {% if 'Costo Mínimo' in resultado %}text-green-700{% else %}text-indigo-700{% endif %} 
+                                        text-xl">
+                                        {{ costo_total }}
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔹 Botones de Navegación con Animación -->
+    <div 
+        class="flex flex-col sm:flex-row gap-4 justify-center mb-8"
+        x-data="{ show: false }"
+        x-init="setTimeout(() => show = true, 1300)"
+    >
+        <div x-show="show" x-transition:enter="transition-all duration-700 ease-out delay-800"
+             x-transition:enter-start="opacity-0 transform translate-y-6"
+             x-transition:enter-end="opacity-100 transform translate-y-0"
+             class="flex flex-col sm:flex-row gap-4 justify-center w-full">
+            
+            <a href="{% url 'home' %}" 
+               class="group bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white font-semibold py-4 px-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 inline-flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3 group-hover:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                </svg>
+                Volver al Inicio
+            </a>
+            
+            {% if 'Costo Mínimo' in resultado %}
+            <a href="{% url 'transporte' %}" 
+               class="group bg-gradient-to-r from-indigo-500 to-blue-500 hover:from-indigo-600 hover:to-blue-600 text-white font-semibold py-4 px-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                <span class="group-hover:scale-105 transition-transform inline-block">
+                    Probar Esquina Noroeste
+                </span>
+            </a>
+            {% else %}
+            <a href="{% url 'transporte_costo_minimo' %}" 
+               class="group bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white font-semibold py-4 px-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                <span class="group-hover:scale-105 transition-transform inline-block">
+                    Probar Costo Mínimo
+                </span>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Alpine.js para las animaciones -->
+<script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+
+<style>
+    /* Animaciones personalizadas */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translate3d(0, 40px, 0);
+        }
+        to {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+    }
+    
+    .animate-fade-in-up {
+        animation: fadeInUp 0.8s ease-out;
+    }
+    
+    /* Efectos de hover mejorados */
+    .hover-lift:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+</style>
+{% endblock %}

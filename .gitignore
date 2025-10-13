@@ -1,0 +1,72 @@
+# === Entornos virtuales ===
+venv/
+env/
+.venv/
+ENV/
+env.bak/
+venv.bak/
+
+# === Archivos de Python ===
+__pycache__/
+*.py[cod]
+*$py.class
+
+# === Archivos temporales del sistema ===
+.DS_Store
+Thumbs.db
+
+# === Archivos de configuración del IDE ===
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# === Archivos de logs y bases de datos temporales ===
+*.log
+*.sqlite3
+
+# === Archivos de compilación o empaquetado ===
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# === Archivos de Jupyter y cache ===
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# === Archivos de entorno y configuración sensible ===
+*.env
+.env/
+.env.local
+.env.*.local
+secrets.json
+
+# === Archivos de Django ===
+staticfiles/
+media/
+db.sqlite3
+local_settings.py
+
+# === Archivos de pruebas ===
+.coverage
+htmlcov/
+.tox/
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+
+# === Archivos grandes o comprimidos ===
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
+
+# === Carpetas de cache ===
+.cache/
+.mypy_cache/
+.pytest_cache/
+

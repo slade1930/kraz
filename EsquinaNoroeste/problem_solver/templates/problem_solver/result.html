@@ -1,0 +1,166 @@
+{% extends "problem_solver/base.html" %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Encabezado -->
+    <div class="text-center mb-10">
+        <h1 class="text-4xl font-bold text-indigo-800 mb-4">Solución del Problema de Transporte</h1>
+        <div class="bg-green-100 border-l-4 border-green-500 p-4 rounded-lg max-w-2xl mx-auto">
+            <div class="flex items-start">
+                <div class="flex-shrink-0">
+                    <svg class="h-6 w-6 text-green-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div class="ml-3">
+                    <p class="text-lg font-medium text-green-800">{{ resultado }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-10 mb-12">
+        <!-- Tabla de resultados con estilo Riba Smith -->
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+            <div class="bg-red-700 py-3 px-6">
+                <h2 class="text-xl font-bold text-white text-center">Riba Smith - Asignación Óptima</h2>
+            </div>
+            <div class="p-2 overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200 border-collapse">
+                    <thead>
+                        <tr class="bg-gray-100">
+                            <th class="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider border">Riba Smith</th>
+                            {% for j in destinos %}
+                                <th class="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase tracking-wider border">Destino {{ forloop.counter }}</th>
+                            {% endfor %}
+                            <th class="px-4 py-3 text-center text-xs font-bold text-gray-700 uppercase tracking-wider border">Oferta</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for fila in tabla_datos %}
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-4 py-3 whitespace-nowrap text-sm font-bold text-gray-900 border">{{ fila.nombre }}</td>
+                            {% for valor in fila.valores %}
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-700 text-center border">{{ valor }}</td>
+                            {% endfor %}
+                            <td class="px-4 py-3 whitespace-nowrap text-sm font-bold text-gray-900 text-center border bg-gray-100">{{ fila.oferta }}</td>
+                        </tr>
+                        {% endfor %}
+                        <tr class="bg-gray-100 font-bold">
+                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900 border">Demanda</td>
+                            {% for d in demanda %}
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900 text-center border">{{ d }}</td>
+                            {% endfor %}
+                            <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900 text-center border">{{ total_demanda }}/{{ total_oferta }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Gráfica de red mejorada -->
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+            <div class="bg-indigo-700 py-3 px-6">
+                <h2 class="text-xl font-bold text-white text-center">Diagrama de Red de Transporte</h2>
+            </div>
+            <div class="p-6 flex flex-col items-center">
+                <img src="data:image/png;base64,{{ grafica }}" alt="Gráfico de red" class="max-w-full h-auto rounded-lg mb-6 shadow-md">
+                
+                <!-- Leyenda de ubicaciones -->
+                <div class="w-full bg-gray-50 p-4 rounded-lg">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3 text-center">Ubicaciones</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <h4 class="font-medium text-red-600 mb-2">Orígenes</h4>
+                            <ul class="text-sm text-gray-700 space-y-1">
+                                <li>• Planta 1 - Panamá</li>
+                                <li>• Planta 2 - Capira</li>
+                                <li>• Planta 3 - Aguadulce</li>
+                                <li>• Planta 4 - Chiriquí</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-medium text-blue-600 mb-2">Destinos</h4>
+                            <ul class="text-sm text-gray-700 space-y-1">
+                                {% for nombre in destinos_nombres %}
+                                <li>• {{ nombre }} - Ministíper {{ forloop.counter }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Información adicional -->
+    <div class="bg-blue-50 rounded-xl shadow-lg p-6 mb-12">
+        <h2 class="text-2xl font-bold text-blue-800 mb-4 text-center">Resumen de la Solución</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white p-4 rounded-lg shadow text-center">
+                <div class="inline-flex items-center justify-center h-12 w-12 rounded-full bg-blue-100 text-blue-600 mb-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                    </svg>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">Costo Total</h3>
+                <p class="text-2xl font-bold text-blue-600">${{ costo_total }}</p>
+            </div>
+            
+            <div class="bg-white p-4 rounded-lg shadow text-center">
+                <div class="inline-flex items-center justify-center h-12 w-12 rounded-full bg-green-100 text-green-600 mb-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">Asignaciones</h3>
+                <p class="text-2xl font-bold text-green-600">{{ total_asignaciones }}</p>
+            </div>
+            
+            <div class="bg-white p-4 rounded-lg shadow text-center">
+                <div class="inline-flex items-center justify-center h-12 w-12 rounded-full bg-purple-100 text-purple-600 mb-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                    </svg>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">Balance</h3>
+                <p class="text-2xl font-bold text-purple-600">{{ total_oferta }}/{{ total_demanda }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botones de acción -->
+    <div class="flex flex-col sm:flex-row justify-center gap-4">
+        <a href="{% url 'transporte' %}" class="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-300 transform hover:scale-105 inline-flex items-center justify-center text-base font-medium">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h极速5a1 1 0 011 1v5a1 1 极速0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd" />
+            </svg>
+            Resolver otro problema
+        </a>
+        <button onclick="window.print()" class="px极速6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors duration-300 transform hover:scale-105 inline-flex items-center justify-center text-base font-medium">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M5 4v3极速H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zm0 8H7v4h6v-4z" clip-rule="evenodd" />
+            </svg>
+            Imprimir resultado
+        </button>
+    </div>
+</div>
+
+<style>
+    table {
+        border-collapse: collapse;
+        width: 100%;
+    }
+    th, td {
+        border: 1px solid #d1d5db;
+        padding: 0.5rem;
+    }
+    th {
+        background-color: #f9fafb;
+        font-weight: 600;
+    }
+    tr:nth-child(even) {
+        background-color: #f9fafb;
+    }
+</style>
+{% endblock %}
